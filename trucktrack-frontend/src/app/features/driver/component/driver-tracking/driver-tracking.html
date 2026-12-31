@@ -1,0 +1,67 @@
+<div class="pagehead">
+  <div>
+    <div class="eyebrow accent">DRIVER / TRACKING</div>
+    <h1>Live tracking</h1>
+    <p>Your assigned truck and current delivery route.</p>
+  </div>
+</div>
+
+@if (loading()) {
+  <section class="panel"><div class="empty">Loading…</div></section>
+} @else if (error()) {
+  <section class="panel"><div class="empty">{{ error() }}</div></section>
+} @else if (trip(); as t) {
+  <section class="panel">
+    <div class="panelhead">
+      <h2>{{ t.reference }}</h2>
+      <span class="badge" [class]="statusClass(t.status)">
+        @if (t.status === 'InTransit') {
+          <span class="dot"></span> In transit
+        } @else {
+          {{ t.status }}
+        }
+      </span>
+    </div>
+
+    <div #mapEl class="map-box"></div>
+
+    <div class="live">
+      <div><small>Truck</small><strong>{{ t.truckPlateNumber ?? 'Unassigned' }}</strong></div>
+      @if (latest(); as p) {
+        <div><small>Speed</small><strong>{{ p.speedKmh }} km/h</strong></div>
+        <div><small>Last update</small><strong>{{ p.recordedAt | date: 'MMM d, HH:mm:ss' }}</strong></div>
+      } @else {
+        <div><small>Position</small>No position received yet.</div>
+      }
+      <div><small>Expected arrival</small><strong>{{ t.expectedArrival | date: 'MMM d, HH:mm' }}</strong></div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top: 15px">
+    <div class="panelhead"><h2>Delivery stops</h2></div>
+    @for (s of t.stops; track s.sequence) {
+      <div class="stop">
+        <span class="stopnum" [class.done]="s.arrivedAt">
+          @if (s.arrivedAt) { ✓ } @else { {{ s.sequence }} }
+        </span>
+        <div>
+          <strong>{{ s.zoneName }}</strong><br />
+          <small>
+            @if (s.arrivedAt) {
+              Arrived {{ s.arrivedAt | date: 'MMM d, HH:mm' }}
+            } @else {
+              Pending
+            }
+          </small>
+        </div>
+      </div>
+    }
+  </section>
+} @else {
+  <section class="panel">
+    <div class="empty">
+      No active trip.
+      <div style="margin-top: 12px"><button routerLink="/workspace/driver/my-trips">View my trips</button></div>
+    </div>
+  </section>
+}

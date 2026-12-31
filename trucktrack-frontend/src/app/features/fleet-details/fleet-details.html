@@ -1,0 +1,33 @@
+<header class="pagehead">
+  <h1>{{ isCustomer ? 'Customer details' : 'Truck details' }}</h1>
+  <a routerLink="../">{{ isCustomer ? 'Back to customers' : 'Back to fleet' }}</a>
+</header>
+<article class="panel">
+  @let state = view();
+  @switch (state.kind) {
+    @case ('loading') { <p role="status">Loading details…</p> }
+    @case ('error') {
+      <p role="alert">{{ state.message }}</p>
+      <button type="button" (click)="reload.next()">Retry</button>
+    }
+    @case ('customer') {
+      <h2>{{ state.data.name }}</h2>
+      <dl>
+        <dt>Customer ID</dt><dd>{{ state.data.id }}</dd>
+        <dt>Status</dt><dd>{{ state.data.isActive ? 'Active' : 'Inactive' }}</dd>
+        <dt>Email</dt><dd>{{ state.data.email || '—' }}</dd>
+        <dt>Phone</dt><dd>{{ state.data.phone || '—' }}</dd>
+      </dl>
+    }
+    @case ('truck') {
+      <h2>{{ state.data.plateNumber }}</h2>
+      <dl>
+        <dt>Truck ID</dt><dd>{{ state.data.id }}</dd>
+        <dt>Model</dt><dd>{{ state.data.model }}</dd>
+        <dt>Capacity</dt><dd>{{ state.data.capacityTons }} tons</dd>
+        <dt>Status</dt><dd>{{ state.data.status === 'OnTrip' ? 'On trip' : state.data.status }}</dd>
+      </dl>
+      @if (state.data.photoUrl) { <img [src]="state.data.photoUrl" [alt]="state.data.plateNumber"> }
+    }
+  }
+</article>

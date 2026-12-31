@@ -1,0 +1,35 @@
+<section class="content trip-details-page">
+  @if (loading()) { <div class="panel empty">Loading trip…</div> }
+  @else if (error()) { <div class="panel pad"><div class="notice trip-error" role="alert">{{ error() }}</div><a routerLink="/workspace/dispatcher/trips">Back to trips</a></div> }
+  @else if (trip(); as item) {
+    <header class="pagehead"><div><div class="eyebrow accent">Operations / Trips / {{ item.reference }}</div><h1>{{ item.reference }}</h1><p>{{ item.customerName }} · {{ item.customerPhone }} · {{ item.customerEmail }}</p></div><div class="row wrap"><span class="badge" [class]="'badge ' + statusClass(item.status)">{{ item.status }}</span><a class="button-link" routerLink="../">All trips</a></div></header>
+    <section class="panel timeline-panel"><div class="panelhead"><h2>Trip timeline</h2>@if (item.status === 'Cancelled') { <span class="badge red">Cancelled</span> }</div>
+      <div class="timeline trip-timeline">@for (step of steps; track step) { <div class="step" [class.done]="stepDone(step)"><i></i><span>{{ step }}</span></div> }</div>
+      @if (item.cancelReason) { <div class="notice cancel-reason"><strong>Cancellation reason:</strong> {{ item.cancelReason }}</div> }
+    </section>
+    @if (actionError()) { <div class="notice trip-error" role="alert">{{ actionError() }}</div> }
+    @if (isManager) {
+      <section class="panel action-panel"><div class="panelhead"><h2>Trip actions</h2><div class="row wrap">
+        @if (item.status === 'Planned') { <button type="button" (click)="openAssign()">{{ item.truckId && item.driverId ? 'Change assignment' : 'Assign truck & driver' }}</button><button type="button" class="primary" [disabled]="busy() || !item.truckId || !item.driverId" (click)="dispatch()">Dispatch trip</button><button type="button" class="danger" [disabled]="busy()" (click)="cancelOpen.set(true)">Cancel trip</button> }
+        @if (item.status === 'Dispatched') { <button type="button" class="danger" [disabled]="busy()" (click)="cancelOpen.set(true)">Cancel trip</button> }
+        @if (item.status === 'Delivered') { <button type="button" class="primary" [disabled]="busy()" (click)="complete()">Complete trip</button> }
+      </div></div></section>
+    }
+    <div class="detail-grid">
+      <section class="panel"><div class="panelhead"><h2>Trip details</h2></div><div class="detail-list">
+        <div><span>Customer</span><strong>{{ item.customerName }}</strong></div><div><span>Planned start</span><strong>{{ item.plannedStart | date:'medium' }}</strong></div>
+        <div><span>Expected arrival</span><strong>{{ item.expectedArrival | date:'medium' }}</strong></div><div><span>Started</span><strong>{{ item.startedAt ? (item.startedAt | date:'medium') : '—' }}</strong></div>
+        <div><span>Delivered</span><strong>{{ item.deliveredAt ? (item.deliveredAt | date:'medium') : '—' }}</strong></div><div><span>Completed</span><strong>{{ item.completedAt ? (item.completedAt | date:'medium') : '—' }}</strong></div>
+        <div><span>Truck</span><strong>{{ item.truckPlateNumber || 'Not assigned' }}</strong></div><div><span>Driver</span><strong>{{ item.driverName || 'Not assigned' }}</strong></div>
+      </div></section>
+      <section class="panel"><div class="panelhead"><h2>Stops</h2><span class="badge gray">{{ item.stops.length }} total</span></div><div class="stops-list">
+        @for (stop of item.stops; track stop.zoneId) { <article class="stop"><span class="stopnum">{{ stop.sequence }}</span><div class="details"><strong>{{ stop.zoneName }}</strong><p class="muted">{{ stop.zoneType }} · {{ stop.latitude }}, {{ stop.longitude }}</p>@if (stop.arrivedAt) { <small>Arrived {{ stop.arrivedAt | date:'short' }}</small> }@if (stop.receiverName) { <small>Received by {{ stop.receiverName }}</small> }</div>@if (stop.podPhotoUrl) { <a [href]="stop.podPhotoUrl" target="_blank" rel="noopener">View POD</a> }</article> }
+      </div></section>
+    </div>
+    @if (alerts().length) { <section class="panel alert-panel"><div class="panelhead"><h2>Trip alerts</h2><span class="badge amber">{{ alerts().length }}</span></div><div class="alertlist">@for (alert of alerts(); track alert.id) { <article class="alertitem" [class.critical]="alert.type.toLowerCase().includes('critical')"><div><strong>{{ alert.type }} · {{ alert.status }}</strong><p>{{ alert.message }}</p><small>{{ alert.createdAt | date:'medium' }}</small></div></article> }</div></section> }
+    <section class="panel route-panel"><div class="panelhead"><div><h2>Actual route</h2><p class="muted">GPS pings, planned stops and trip alerts from the API.</p></div><button type="button" class="ghost" (click)="load()">Refresh route</button></div><div #mapHost class="trip-map" role="img" aria-label="Map showing trip stops, GPS route and alerts"></div><div class="map-key"><span><i class="gps-key"></i> GPS route</span><span><i class="stop-key"></i> Stop</span><span><i class="alert-key"></i> Alert</span></div>@if (gps().length === 0) { <p class="map-note">No GPS points have been recorded yet; planned stops are shown.</p> }</section>
+  }
+</section>
+
+@if (assignOpen()) { <div class="modalback" (click)="assignOpen.set(false)"><section class="modal" (click)="$event.stopPropagation()"><div class="panelhead"><h2>Assign truck and driver</h2><button type="button" class="ghost" (click)="assignOpen.set(false)">Close</button></div><div class="modalbody"><form (ngSubmit)="assign()"><label>Available truck<select name="truck" [(ngModel)]="selectedTruckId"><option [ngValue]="null">Choose available truck</option>@for (truck of trucks(); track truck.id) { <option [ngValue]="truck.id">{{ truck.plateNumber }} · {{ truck.model }} · {{ truck.capacityTons }} t</option> }</select></label><label>Active driver<select name="driver" [(ngModel)]="selectedDriverId"><option [ngValue]="null">Choose active driver</option>@for (driver of drivers(); track driver.id) { <option [ngValue]="driver.id">{{ driver.fullName }} · {{ driver.phoneNumber }}</option> }</select></label><button class="primary" [disabled]="busy()">Save assignment</button></form></div></section></div> }
+@if (cancelOpen()) { <div class="modalback" (click)="cancelOpen.set(false)"><section class="modal" (click)="$event.stopPropagation()"><div class="panelhead"><h2>Cancel trip</h2><button type="button" class="ghost" (click)="cancelOpen.set(false)">Close</button></div><div class="modalbody"><form (ngSubmit)="cancel()"><label>Reason<textarea name="reason" [(ngModel)]="cancelReason" maxlength="500" rows="4" required placeholder="Why is this trip being cancelled?"></textarea></label><small>{{ cancelReason.length }}/500 characters</small><button class="danger" [disabled]="busy()">Confirm cancellation</button></form></div></section></div> }

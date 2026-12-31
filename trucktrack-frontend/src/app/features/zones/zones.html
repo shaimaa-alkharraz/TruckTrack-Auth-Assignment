@@ -1,0 +1,71 @@
+<header class="pagehead">
+  <h1>Zones</h1>
+  @if (!draft) { <button class="primary" [disabled]="busy()" (click)="open()">Add zone</button> }
+</header>
+
+@if (draft; as zone) {
+  <section class="panel editor">
+    <h2>{{ isEditing ? 'Edit zone' : 'Add zone' }}</h2>
+    <form ngNativeValidate (ngSubmit)="save(zone)">
+      <fieldset [disabled]="busy()">
+        <label>Name <input required maxlength="150" name="name" [(ngModel)]="zone.name"></label>
+        <label>Type
+          <select name="type" [(ngModel)]="zone.type">
+            <option>Delivery</option><option>Warehouse</option><option>Restricted</option>
+          </select>
+        </label>
+        @if (zone.type === 'Delivery') {
+          <label>Customer ID <input required type="number" min="1" step="1" name="customer" [(ngModel)]="zone.customerId"></label>
+        }
+        <label>Latitude <input required type="number" min="-90" max="90" step="any" name="latitude" [(ngModel)]="zone.latitude"></label>
+        <label>Longitude <input required type="number" min="-180" max="180" step="any" name="longitude" [(ngModel)]="zone.longitude"></label>
+        <label>Radius (meters) <input required type="number" min="0" step="any" name="radius" [(ngModel)]="zone.radiusMeters"></label>
+      </fieldset>
+      @defer (on immediate) {
+        <app-zone-map [latitude]="zone.latitude" [longitude]="zone.longitude" [radius]="zone.radiusMeters"
+          [disabled]="busy()" (locationPicked)="zone.latitude = $event.latitude; zone.longitude = $event.longitude" />
+      }
+      <div class="buttons">
+        <button type="submit" class="primary" [disabled]="busy()">Save zone</button>
+        <button type="button" class="ghost" [disabled]="busy()" (click)="close()">Cancel</button>
+      </div>
+    </form>
+  </section>
+}
+@if (error()) { <p class="notice" role="alert">{{ error() }}</p> }
+@if (message()) { <p class="notice" role="status">{{ message() }}</p> }
+
+<section class="panel" aria-label="Zone directory">
+  @let result = view();
+  @if (result.kind === 'error') {
+    <div class="feedback" role="status">{{ result.message }} <button type="button" (click)="load()">Retry</button></div>
+  } @else if (result.kind === 'loading') {
+    <p class="feedback" role="status">Loading zones…</p>
+  } @else {
+    <div class="tablewrap">
+      <table aria-label="Zones">
+        <thead><tr><th>Name</th><th>Type</th><th>Customer ID</th><th>Latitude</th><th>Longitude</th><th>Radius (m)</th><th>Actions</th></tr></thead>
+        <tbody>
+          @for (zone of result.data.items; track zone.id) {
+            <tr><td>{{ zone.name }}</td><td>{{ zone.type }}</td><td>{{ zone.customerId ?? '—' }}</td>
+              <td>{{ zone.latitude }}</td><td>{{ zone.longitude }}</td><td>{{ zone.radiusMeters }}</td>
+              <td><div class="buttons">
+                <button [disabled]="busy() || !!draft" (click)="open(zone)">Edit</button>
+                <button class="ghost danger" [disabled]="busy() || !!draft" (click)="remove(zone)">Delete</button>
+              </div></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7">No zones found.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (result.data.totalPages > 1) {
+      <nav class="feedback" aria-label="Zone pages">
+        <button [disabled]="result.data.page <= 1" (click)="load(result.data.page - 1)">Previous</button>
+        Page {{ result.data.page }} of {{ result.data.totalPages }}
+        <button [disabled]="result.data.page >= result.data.totalPages" (click)="load(result.data.page + 1)">Next</button>
+      </nav>
+    }
+  }
+</section>

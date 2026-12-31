@@ -1,0 +1,47 @@
+# ===== .NET / Visual Studio =====
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+*.DotSettings.user
+[Tt]est[Rr]esult*/
+*.log
+publish/
+*.nupkg
+.idea/
+
+# ===== Angular / Node =====
+node_modules/
+.angular/
+dist/
+out-tsc/
+.sass-cache/
+npm-debug.log*
+yarn-error.log*
+
+# ===== Secrets (never commit) =====
+appsettings.Development.json
+appsettings.*.local.json
+secrets.json
+.env
+.env.*
+*.pfx
+*.key
+
+# Keep the template for the team
+!appsettings.Example.json
+
+# ===== Uploaded files (profile / truck / POD photos) =====
+wwwroot/uploads/
+**/wwwroot/uploads/
+
+# ===== OS / editor =====
+Thumbs.db
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+# Runtime uploaded files
+TruckTrack.Api/wwwroot/uploads/

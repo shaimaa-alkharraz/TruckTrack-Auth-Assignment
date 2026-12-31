@@ -1,0 +1,19 @@
+<header class="topbar">
+  <div class="row">
+    <button type="button" class="mobileonly ghost" aria-label="Toggle menu" aria-controls="workspace-sidebar" [attr.aria-expanded]="menuOpen()" (click)="toggleMenu.emit()"><app-navigation-icon name="menu" /></button>
+    <span class="mobileonly mobile-brand">Truck<span class="accent">Track</span></span>
+    <div class="search" title="Search integration will be added with Trips"><app-navigation-icon name="search" /><input aria-label="Search preview (not connected)" placeholder="Search trips by reference or customer…" disabled /></div>
+  </div>
+  <div class="topright">
+    <span class="badge">{{ label() }}</span>
+    <button type="button" class="ghost bell" [routerLink]="['/workspace',role(),'notifications']"
+        [attr.aria-label]="unread() > 0 ? 'Notifications, ' + unread() + ' unread' : 'Notifications'">
+  <app-navigation-icon name="bell" />
+  @if (unread() > 0) {
+    <span class="bell-badge" aria-hidden="true">{{ unreadLabel() }}</span>
+  }
+</button>
+    <div class="avatar">{{ initials() }}</div>
+    <div class="usertext"><strong>{{ name() }}</strong><br><small>{{ label() }}</small></div>
+  </div>
+</header>

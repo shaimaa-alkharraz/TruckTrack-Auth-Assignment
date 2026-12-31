@@ -1,0 +1,150 @@
+<div class="pagehead">
+  <div>
+    <div class="eyebrow accent">DRIVER / MY TRIPS / DETAILS</div>
+    <h1>{{ trip()?.reference ?? 'Trip details' }}</h1>
+    <p>Route, stops and delivery progress.</p>
+  </div>
+  <button routerLink="/workspace/driver/my-trips">‹ Back to my trips</button>
+</div>
+
+@if (loading()) {
+<section class="panel">
+  <div class="empty">Loading trip…</div>
+</section>
+} @else if (error()) {
+<section class="panel">
+  <div class="empty">{{ error() }}</div>
+</section>
+} @else {
+@if (trip(); as t) {
+<section class="panel">
+  <div class="panelhead">
+    <h2>Trip information</h2>
+    <span class="badge" [class]="statusClass(t.status)">
+      @if (t.status === 'InTransit') {
+      <span class="dot"></span> In transit
+      } @else {
+      {{ t.status }}
+      }
+    </span>
+  </div>
+
+  @if (t.status === 'Dispatched') {
+  <div class="actionbar">
+    <button (click)="startTrip()" [disabled]="starting()">
+      {{ starting() ? 'Starting…' : 'Start trip' }}
+    </button>
+    @if (actionError()) {
+    <small class="err">{{ actionError() }}</small>
+    }
+  </div>
+  }
+
+  <div class="info">
+    <div><small>Customer</small><strong>{{ t.customerName }}</strong></div>
+    <div><small>Phone</small>{{ t.customerPhone ?? '—' }}</div>
+    <div><small>Email</small>{{ t.customerEmail ?? '—' }}</div>
+    <div><small>Truck</small>{{ t.truckPlateNumber ?? 'Unassigned' }}</div>
+    <div><small>Planned start</small>{{ t.plannedStart | date: 'MMM d, HH:mm' }}</div>
+    <div><small>Expected arrival</small>{{ t.expectedArrival | date: 'MMM d, HH:mm' }}</div>
+    <div><small>Started at</small>{{ (t.startedAt | date: 'MMM d, HH:mm') ?? '—' }}</div>
+    <div><small>Delivered at</small>{{ (t.deliveredAt | date: 'MMM d, HH:mm') ?? '—' }}</div>
+    <div><small>Completed at</small>{{ (t.completedAt | date: 'MMM d, HH:mm') ?? '—' }}</div>
+    @if (t.cancelReason) {
+    <div><small>Cancel reason</small>{{ t.cancelReason }}</div>
+    }
+  </div>
+</section>
+
+<section class="panel" style="margin-top: 18px">
+  <div class="panelhead">
+    <h2>Stops</h2>
+    <small>{{ t.stops.length }} total</small>
+  </div>
+
+  <div class="tablewrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>ZONE</th>
+          <th>TYPE</th>
+          <th>ARRIVED</th>
+          <th>RECEIVER</th>
+          <th>PROOF</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of t.stops; track s.sequence) {
+        <tr>
+          <td>{{ s.sequence }}</td>
+          <td><strong>{{ s.zoneName }}</strong></td>
+          <td>{{ s.zoneType }}</td>
+          <td>
+            @if (s.arrivedAt) {
+            {{ s.arrivedAt | date: 'MMM d, HH:mm' }}
+            } @else if (s.zoneType !== 'Delivery') {
+            —
+            } @else {
+            Pending
+            }
+          </td>
+          <td>{{ s.receiverName ?? '—' }}</td>
+          <td>
+            @if (s.podPhotoUrl) {
+            <a [href]="photoUrl(s.podPhotoUrl)" target="_blank" rel="noopener">
+              <img class="pod-thumb" [src]="photoUrl(s.podPhotoUrl)" [alt]="'Proof for ' + s.zoneName" />
+            </a>
+            } @else if (s.zoneType !== 'Delivery') {
+            —
+            } @else if (t.status === 'InTransit') {
+            <button (click)="openPod(s)">Record proof</button>
+            } @else {
+            —
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+@if (selectedStop(); as stop) {
+<section class="panel" style="margin-top: 18px">
+  <div class="panelhead">
+    <h2>Proof of delivery · {{ stop.zoneName }}</h2>
+    <button type="button" (click)="closePod()">Cancel</button>
+  </div>
+
+  <form class="podform" [formGroup]="podForm" (ngSubmit)="submitPod()">
+    <label>
+      <small>Receiver name</small>
+      <input type="text" formControlName="receiverName" placeholder="Who received the delivery?" />
+    </label>
+    @if (podForm.controls.receiverName.touched && podForm.controls.receiverName.invalid) {
+    <small class="err">Receiver name is required (at least 2 characters).</small>
+    }
+
+    <label for="podPhoto">
+      <small>Photo</small>
+      <input id="podPhoto" name="photo" type="file" accept="image/*" (change)="onFileSelected($event)" />
+    </label>
+    @if (photo(); as p) {
+    <small>{{ p.name }}</small>
+    }
+    @if (photoError()) {
+    <small class="err">{{ photoError() }}</small>
+    }
+
+    @if (podError()) {
+    <small class="err">{{ podError() }}</small>
+    }
+
+    <button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Uploading…' : 'Submit proof' }}
+    </button>
+  </form>
+</section>
+}
+}
+}

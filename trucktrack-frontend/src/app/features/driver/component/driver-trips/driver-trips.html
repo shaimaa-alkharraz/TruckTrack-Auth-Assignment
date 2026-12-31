@@ -1,0 +1,66 @@
+<div class="pagehead">
+  <div>
+    <div class="eyebrow accent">DRIVER / MY TRIPS</div>
+    <h1>My Trips</h1>
+    <p>Your assigned trips and delivery progress.</p>
+  </div>
+</div>
+
+<section class="panel">
+  <div class="panelhead">
+    <h2>Assigned trips</h2>
+    <small>{{ totalCount() }} total</small>
+  </div>
+
+  @if (loading()) {
+    <div class="empty">Loading trips…</div>
+  } @else if (error()) {
+    <div class="empty">
+      <p>{{ error() }}</p>
+      <button (click)="load(page())">Retry</button>
+    </div>
+  } @else if (trips().length === 0) {
+    <div class="empty">No trips assigned yet.</div>
+  } @else {
+    <div class="tablewrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>TRIP REFERENCE</th>
+            <th>CUSTOMER</th>
+            <th>TRUCK</th>
+            <th>STATUS</th>
+            <th>EXPECTED ARRIVAL</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of trips(); track t.id) {
+            <tr>
+              <td><strong>{{ t.reference }}</strong><br /><small>#{{ t.id }}</small></td>
+              <td>{{ t.customerName }}</td>
+              <td>{{ t.truckPlate ?? 'Unassigned' }}</td>
+              <td>
+                <span class="badge" [class]="statusClass(t.status)">
+                  @if (t.status === 'InTransit') {
+                    <span class="dot"></span> In transit
+                  } @else {
+                    {{ t.status }}
+                  }
+                </span>
+              </td>
+              <td>{{ t.expectedArrival | date: 'MMM d, HH:mm' }}</td>
+              <td><button [routerLink]="['/workspace/driver/my-trips', t.id]">Details ›</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-pagination
+      [page]="page()"
+      [totalPages]="totalPages()"
+      (pageChange)="load($event)"
+    />
+  }
+</section>

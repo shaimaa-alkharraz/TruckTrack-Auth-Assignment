@@ -1,0 +1,15 @@
+<section class="content reports-page">
+  <header class="pagehead"><div><div class="eyebrow accent">Operations / Reports</div><h1>Trip Reports</h1><p>Export trip status, assignment, timing, route distance and alert totals.</p></div><a class="report-back" routerLink="../trips">All trips</a></header>
+  <section class="panel pad report-card">
+    <div class="eyebrow">Report parameters</div>
+    <form (ngSubmit)="download()">
+      <div class="formgrid"><label>From<input type="date" name="from" [ngModel]="from()" (ngModelChange)="from.set($event)" required></label><label>To<input type="date" name="to" [ngModel]="to()" (ngModelChange)="to.set($event)" required></label>
+        <label>File format<select name="format" [ngModel]="format()" (ngModelChange)="format.set($event)"><option value="xlsx">Excel (.xlsx)</option><option value="pdf">PDF (.pdf)</option></select></label>
+      </div>
+      <p class="muted">The API accepts a date range of up to 366 days and generates the file.</p>
+      @if (error()) { <div class="notice trip-error" role="alert">{{ error() }}</div> }
+      @if (message()) { <div class="notice report-success" role="status">{{ message() }}</div> }
+      <button class="primary" [disabled]="busy()">{{ busy() ? 'Preparing report…' : 'Export report' }}</button>
+    </form>
+  </section>
+</section>

@@ -1,0 +1,15 @@
+<div class="layout" [class.driver]="role() === 'driver'">
+  <app-sidebar [role]="role()" [open]="menuOpen()" (closeMenu)="menuOpen.set(false)" />
+  <main class="main">
+    <app-navbar [role]="role()" [menuOpen]="menuOpen()" (toggleMenu)="menuOpen.set(!menuOpen())" />
+    <div class="content">
+      <router-outlet />
+      <div class="footertext">TruckTrack · Fleet operations</div>
+    </div>
+  </main>
+  <nav class="mobilebar" aria-label="Quick navigation">
+    @for (item of mobileItems(); track item.path) {
+      <button type="button" [routerLink]="['/workspace',role(),item.path]" routerLinkActive="active" ariaCurrentWhenActive="page"><app-navigation-icon [name]="item.icon" /><span>{{ item.label }}</span></button>
+    }
+  </nav>
+</div>

@@ -1,0 +1,11 @@
+:host { display: block; }
+.editor, .filters, .feedback { padding: 1rem; }
+.editor { margin-bottom: 1rem; }
+fieldset, .filters { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap; }
+fieldset { border: 0; margin: 1rem 0; padding: 0; }
+label { display: grid; gap: .3rem; color: var(--muted); }
+.filters label:first-child { flex: 1 1 14rem; }
+.actions, .feedback { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; text-align: left; }
+td img { width: 4.5rem; height: 3rem; object-fit: contain; }

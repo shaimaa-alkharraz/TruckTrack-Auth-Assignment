@@ -1,0 +1,26 @@
+.trip-details-page { max-width: 1480px; }
+.button-link { display: inline-flex; align-items: center; padding: 10px 15px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: #142537; text-decoration: none; font-weight: 600; }
+.timeline-panel { padding-bottom: 12px; margin-bottom: 15px; }
+.trip-timeline { padding: 0 18px; }
+.trip-error { margin: 0 0 15px; }
+.cancel-reason { margin: 8px 16px 0; }
+.action-panel { margin-bottom: 15px; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 15px; margin-bottom: 15px; }
+.detail-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; padding: 0 18px 16px; }
+.detail-list div { display: flex; flex-direction: column; gap: 4px; padding: 11px 0; border-top: 1px solid var(--line); }
+.detail-list span { color: var(--muted); font-size: 11px; }
+.detail-list strong { font-size: 13px; }
+.stops-list { padding: 0 17px 12px; }
+.route-panel { margin-bottom: 20px; }
+.trip-map { height: 430px; background: #0b1a25; z-index: 1; }
+:host ::ng-deep .trip-route-line { stroke-dasharray: 12 7; animation: trip-route 1.25s linear infinite; }
+@keyframes trip-route { to { stroke-dashoffset: -38; } }
+.map-note { padding: 10px 16px; color: var(--muted); font-size: 12px; }
+.map-key { display: flex; gap: 16px; flex-wrap: wrap; padding: 10px 16px; color: var(--muted); font-size: 11px; }
+.map-key span { display: inline-flex; align-items: center; gap: 7px; }
+.map-key i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.gps-key { background: var(--accent); }.stop-key { background: var(--blue); }.alert-key { background: var(--red); }
+.modal .panelhead { border-bottom: 1px solid var(--line); }
+.modalbody form { margin-top: 16px; }
+@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+@media (max-width: 780px) { .trip-map { height: 340px; } .detail-list { grid-template-columns: 1fr; } .timeline { overflow-x: auto; min-width: 520px; } .timeline-panel { overflow-x: auto; } }

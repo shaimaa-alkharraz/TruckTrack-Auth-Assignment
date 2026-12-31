@@ -1,0 +1,48 @@
+<section class="users-page">
+  <header class="pagehead users-heading"><div><div class="eyebrow accent">ADMIN / USERS</div><h1>User management</h1><p>Manage accounts, access and fleet personnel.</p></div><button type="button" class="primary" [disabled]="!roles().length" (click)="openCreate()">＋ Create user</button></header>
+  <div class="user-summary panel"><div><div class="eyebrow">ACCESS DIRECTORY</div><strong>{{ total() === null ? '—' : total() }}</strong><span class="muted">Matching accounts</span></div><div><div class="eyebrow">AVAILABLE ROLES</div><strong>{{ roles().length }}</strong><span class="muted">Admin · Dispatcher · Driver</span></div><div class="security"><span class="security-mark">✓</span><div><strong>Role-based access</strong><small>Managed by administrators</small></div></div></div>
+  @if (success()) { <div class="notice ok" role="status">{{ success() }} <button class="ghost" (click)="success.set('')" type="button" aria-label="Dismiss message">×</button></div> }
+  @if (roleError()) { <div class="notice bad" role="alert">{{ roleError() }} <button (click)="loadRoles()" type="button">Retry roles</button></div> }
+  <section class="panel directory">
+    <div class="directory-header"><div><h2>All users</h2><small>Search and manage user accounts.</small></div><button type="button" (click)="load()" [disabled]="busy()">↻ Refresh</button></div>
+    <form class="filters" [formGroup]="filters" (ngSubmit)="apply()">
+      <label class="search-field">Search<input formControlName="search" placeholder="Name, email or phone"></label>
+      <label>Role<select formControlName="roleId"><option value="">All roles</option>@for (r of roles();track r.id){<option [value]="r.id">{{r.name}}</option>}</select></label>
+      <label>Status<select formControlName="isActive"><option value="">All statuses</option><option value="true">Active</option><option value="false">Inactive</option></select></label>
+      <label>Sort by<select formControlName="sortBy"><option value="fullName">Full name</option><option value="email">Email</option></select></label>
+      <label>Order<select formControlName="sortDir"><option value="asc">Ascending</option><option value="desc">Descending</option></select></label>
+      <div class="filter-actions"><button type="submit" class="primary">Apply</button><button type="button" class="ghost" (click)="reset()">Reset</button></div>
+    </form>
+    @if (busy()) { <div class="loading" role="status"><span class="spinner"></span> Loading users…</div> }
+    @else if(error()) { <div class="notice bad" role="alert">{{error()}} <button type="button" (click)="load()">Retry</button></div> }
+    @else if(!rows().length) { <div class="empty"><h3>No users found</h3><p class="muted">Try adjusting your filters.</p></div> }
+    @else { <div class="tablewrap"><table class="table"><thead><tr><th>User</th><th>Role</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+      @for(u of rows();track u.id){<tr><td><div class="person"><div class="avatar">{{initials(u.fullName)}}</div><div><strong>{{u.fullName}} @if(u.id===currentId()){<small> (You)</small>}</strong><small>{{u.email}}</small></div></div></td><td><span class="badge blue">{{roleName(u)}}</span></td><td>{{u.phoneNumber||'—'}}</td><td><span class="badge" [class.gray]="!u.isActive">{{u.isActive?'Active':'Inactive'}}</span></td><td><button type="button" (click)="openDetails(u)">Manage →</button></td></tr>}
+    </tbody></table></div> }
+    <footer class="paging"><span class="muted">Page {{page()}} @if(total()!==null){ · {{total()}} matching users}</span><div class="row"><button type="button" [disabled]="page()===1||busy()" (click)="move(-1)">‹ Previous</button><button type="button" [disabled]="!hasNext()||busy()" (click)="move(1)">Next ›</button></div></footer>
+  </section>
+</section>
+@if(modal()){
+  <div class="user-backdrop" (click)="close()"></div>
+  <section class="user-drawer panel" role="dialog" aria-modal="true" [attr.aria-label]="modal()==='create'?'Create user':'Manage user'" (keydown.escape)="close()">
+    <div class="drawer-head"><div><div class="eyebrow accent">ACCOUNT MANAGEMENT</div><h2>{{modal()==='create'?'Create user':'User details'}}</h2></div><button type="button" class="ghost" aria-label="Close dialog" [disabled]="saving()" (click)="close()">×</button></div>
+    @if(formError()){<div class="notice bad" role="alert">{{formError()}}</div>}
+    @if(modal()==='create'){
+      <p class="muted">Create a secure account with a temporary password.</p>
+      <form class="user-form" [formGroup]="form" (ngSubmit)="create()">
+        <label>Full name<input formControlName="fullName" autocomplete="off" maxlength="150" placeholder="Full name"></label>
+        <label>Email address<input formControlName="email" type="email" autocomplete="off" maxlength="254" placeholder="name@company.com"></label>
+        <label>Phone number<input formControlName="phoneNumber" type="tel" maxlength="30" placeholder="+962..." ></label>
+        <label>Role<select formControlName="roleId"><option value="">Select role</option>@for(r of roles();track r.id){<option [value]="r.id">{{r.name}}</option>}</select></label>
+        <label>Temporary password<input formControlName="temporaryPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+        @if(form.invalid && form.touched){<small class="validation">Enter a valid name, email, phone, role and password (8+ characters).</small>}
+        <div class="drawer-actions"><button type="button" class="ghost" (click)="close()" [disabled]="saving()">Cancel</button><button type="submit" class="primary" [disabled]="saving()">{{saving()?'Creating…':'Create account'}}</button></div>
+      </form>
+    } @else if(selected();as u){
+      <div class="detail-person"><div class="avatar">{{initials(u.fullName)}}</div><div><h2>{{u.fullName}}</h2><p class="muted">{{u.email}}</p></div></div>
+      <dl class="details"><dt>Phone</dt><dd>{{u.phoneNumber||'—'}}</dd><dt>Role</dt><dd>{{roleName(u)}}</dd><dt>Status</dt><dd>{{u.isActive?'Active':'Inactive'}}</dd><dt>Licence</dt><dd>{{u.licenceNumber||'—'}}</dd><dt>Licence expiry</dt><dd>{{(u.licenceExpiry | date:'mediumDate')||'—'}}</dd></dl>
+      @if(u.id===currentId()){<div class="notice">You cannot change your own role or deactivate your own account.</div>}
+      @else {<div class="user-form"><label>Change role<select [formControl]="editRole"><option value="">Select role</option>@for(r of roles();track r.id){<option [value]="r.id">{{r.name}}</option>}</select></label><button type="button" class="primary" [disabled]="saving()||editRole.invalid||!roles().length" (click)="changeRole()">Save role</button><div class="status-control"><p class="muted">{{u.isActive?'Disable access to this account.':'Restore access to this account.'}}</p><button type="button" [class.danger]="u.isActive" [disabled]="saving()" (click)="toggleActive()">{{u.isActive?'Deactivate account':'Activate account'}}</button></div></div>}
+    }
+  </section>
+}

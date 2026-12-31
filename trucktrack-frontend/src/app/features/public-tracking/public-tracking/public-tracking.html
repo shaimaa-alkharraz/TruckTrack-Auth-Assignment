@@ -1,0 +1,64 @@
+<main class="wrap">
+  <div class="notice">TruckTrack · Public tracking · No account required</div>
+
+  <div class="pagehead">
+    <div>
+      <h1>Track your delivery</h1>
+      <p>Your shipment status and last known position.</p>
+    </div>
+    <button (click)="load()" [disabled]="loading()">Refresh</button>
+  </div>
+
+  @if (loading() && !data()) {
+    <section class="panel"><div class="empty">Loading…</div></section>
+  } @else if (error()) {
+    <section class="panel"><div class="empty">{{ error() }}</div></section>
+  } @else if (data(); as d) {
+    <section class="panel">
+      <div class="panelhead">
+        <div>
+          <h2>Shipment status</h2>
+          <small>Expected arrival · {{ d.expectedArrival | date: 'MMM d, HH:mm' }}</small>
+        </div>
+        <span class="badge" [class]="statusClass(d.status)">
+          @if (d.status === 'InTransit') {
+            <span class="dot"></span> In transit
+          } @else {
+            {{ d.status }}
+          }
+        </span>
+      </div>
+
+      <div class="block">
+        @if (mapsUrl(); as url) {
+          <small>Last known position</small><br />
+          <strong>{{ d.lastLatitude | number: '1.4-4' }}, {{ d.lastLongitude | number: '1.4-4' }}</strong><br />
+          <a class="link" [href]="url" target="_blank" rel="noopener">Open in maps ›</a>
+        } @else {
+          <small>Location not available yet.</small>
+        }
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top: 15px">
+      <div class="panelhead"><h2>Delivery stops</h2></div>
+      @for (s of d.stops; track s.sequence) {
+        <div class="stop">
+          <span class="stopnum" [class.done]="s.arrivedAt">
+            @if (s.arrivedAt) { ✓ } @else { {{ s.sequence }} }
+          </span>
+          <div>
+            <strong>{{ s.zoneName }}</strong><br />
+            <small>
+              @if (s.arrivedAt) {
+                Arrived {{ s.arrivedAt | date: 'MMM d, HH:mm' }}
+              } @else {
+                Pending
+              }
+            </small>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</main>

@@ -1,0 +1,12 @@
+.trips-page { max-width: 1480px; }
+.button-link { display: inline-flex; align-items: center; padding: 10px 15px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: #142537; text-decoration: none; font-weight: 600; }
+.button-link.primary { color: #062322; }
+.trip-filters { padding-top: 15px; align-items: end; }
+.trip-filters input:not([type=date]) { min-width: 240px; }
+.date-filter { display: flex; align-items: center; gap: 7px; }
+.date-filter input { padding: 8px; }
+.trip-error { margin: 0 16px 14px; }
+.cell-sub { display: block; margin-top: 3px; }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--line); }
+.trip-table .linkbtn { font-size: 12px; }
+@media (max-width: 780px) { .trip-filters { padding: 0 12px 14px; } .trip-filters input:not([type=date]) { min-width: 0; } .date-filter { width: 100%; } .pager { align-items: flex-start; flex-direction: column; } }

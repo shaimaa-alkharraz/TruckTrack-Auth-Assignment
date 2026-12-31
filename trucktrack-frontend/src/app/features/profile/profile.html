@@ -1,0 +1,36 @@
+<section class="profile-page">
+  <header class="profile-heading"><div><div class="eyebrow accent">ACCOUNT SETTINGS / MY PROFILE</div><h1>My profile</h1><p class="muted">Manage your identity and personal information.</p></div><button type="button" class="profile-secondary" (click)="load()" [disabled]="loading() || saving() || uploading()">↻ Refresh</button></header>
+  @if(error()){<div class="profile-notice bad" role="alert">{{error()}}</div>}
+  @if(success()){<div class="profile-notice ok" role="status">{{success()}}</div>}
+  @if(loading()){<div class="panel profile-loading"><span class="profile-spinner"></span> Loading profile…</div>}
+  @else if(profile(); as p){
+    <div class="profile-grid">
+      <aside class="panel identity-card">
+        <div class="identity-cover"></div>
+        <div class="profile-avatar">@if(photo()){<img [src]="photo()" alt="Profile photo" (error)="imageFailed.set(true)">}@else{<span>{{initials()}}</span>}</div>
+        <h2>{{p.fullName}}</h2><span class="profile-role">{{role()}}</span><p class="muted identity-email">{{p.email}}</p>
+        <input #photoInput type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="upload($event)">
+        <button type="button" class="profile-secondary" [disabled]="uploading() || saving()" (click)="photoInput.click()">@if(uploading()){<span class="profile-spinner"></span> Uploading…}@else{Upload profile photo}</button>
+        <p class="muted photo-hint">JPG, PNG or WEBP · maximum 5 MB</p>
+        <div class="identity-security"><span class="security-dot"></span> Role-based account access</div>
+      </aside>
+      <div class="profile-content">
+        <form class="panel profile-form" [formGroup]="form" (ngSubmit)="save()">
+          <div class="section-heading"><span class="eyebrow accent">01 / PERSONAL DETAILS</span><h2>Personal information</h2><p class="muted">Keep your contact details up to date.</p></div>
+          <div class="profile-fields">
+            <label>Full name<input formControlName="fullName" autocomplete="name" maxlength="150"></label>
+            <label>Phone number<input formControlName="phoneNumber" autocomplete="tel" maxlength="30"></label>
+            <label>Email address <span class="locked">Read only</span><input [value]="p.email" readonly></label>
+            <label>Account role <span class="locked">Read only</span><input [value]="role()" readonly></label>
+          </div>
+          @if(isDriver()){
+            <div class="section-heading licence-heading"><span class="eyebrow accent">02 / DRIVER DETAILS</span><h2>Driving licence</h2><p class="muted">Manage your licence information.</p></div>
+            <div class="profile-fields"><label>Licence number<input formControlName="licenceNumber" maxlength="50"></label><label>Licence expiry<input type="date" formControlName="licenceExpiry"></label></div>
+          }
+          <div class="profile-actions"><button type="submit" class="profile-primary" [disabled]="saving() || uploading()">@if(saving()){<span class="profile-spinner"></span> Saving…}@else{Save changes →}</button></div>
+        </form>
+        <div class="panel security-card"><div><div class="eyebrow accent">ACCOUNT SECURITY</div><h2>Password</h2><p class="muted">Keep your account protected.</p></div><a class="profile-secondary" routerLink="/change-password">Change password →</a></div>
+      </div>
+    </div>
+  }@else{<div class="panel profile-loading">Profile not available. Use Refresh to try again.</div>}
+</section>

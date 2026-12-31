@@ -1,0 +1,49 @@
+<div class="pagehead">
+  <div>
+    <div class="eyebrow accent">NOTIFICATIONS</div>
+    <h1>Notifications</h1>
+    <p>Updates about your trips and operations.</p>
+  </div>
+  <button (click)="load()" [disabled]="loading()">Refresh</button>
+</div>
+
+<section class="panel">
+  <div class="panelhead">
+    <h2>Inbox <small>· {{ unreadCount() }} unread</small></h2>
+    <div class="filters">
+      <button [class.active]="filter() === 'all'" (click)="filter.set('all')">All</button>
+      <button [class.active]="filter() === 'unread'" (click)="filter.set('unread')">Unread</button>
+    </div>
+  </div>
+
+  @if (actionError()) {
+    <small class="err">{{ actionError() }}</small>
+  }
+
+  @if (loading() && items().length === 0) {
+    <div class="empty">Loading notifications…</div>
+  } @else if (error()) {
+    <div class="empty">
+      <p>{{ error() }}</p>
+      <button (click)="load()">Retry</button>
+    </div>
+  } @else if (visible().length === 0) {
+    <div class="empty">
+      {{ filter() === 'unread' ? 'No unread notifications.' : 'No notifications yet.' }}
+    </div>
+  } @else {
+    @for (n of visible(); track n.id) {
+      <div class="note" [class.unread]="!n.isRead">
+        <span class="unreaddot"></span>
+        <div class="body">
+          <strong>{{ n.title }}</strong>
+          <p>{{ n.message }}</p>
+          <small>{{ n.createdAt | date: 'MMM d, HH:mm' }}</small>
+        </div>
+        @if (!n.isRead) {
+          <button (click)="markRead(n)">Mark as read</button>
+        }
+      </div>
+    }
+  }
+</section>

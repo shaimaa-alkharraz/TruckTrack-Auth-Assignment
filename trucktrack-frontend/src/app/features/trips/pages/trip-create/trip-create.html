@@ -1,0 +1,33 @@
+<section class="content trip-create-page">
+  <header class="pagehead"><div><div class="eyebrow accent">Operations / Trips / New</div><h1>Create Trip</h1><p>Add customer details and order the route stops.</p></div><a class="button-link" routerLink="../">Back to trips</a></header>
+  <section class="panel pad">
+    @if (error()) { <div class="notice trip-error" role="alert">{{ error() }}</div> }
+    @if (loadingOptions()) { <div class="empty">Loading customers and zones…</div> }
+    @else {
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="formgrid">
+          <label>Customer
+            <select formControlName="customerId"><option [ngValue]="null">Choose active customer</option>@for (customer of customers(); track customer.id) { <option [ngValue]="customer.id">{{ customer.name }} · {{ customer.email }}</option> }</select>
+          </label>
+          <label>Trip reference<input formControlName="reference" maxlength="30" placeholder="e.g. TT-2026-001"></label>
+          <label>Planned start<input type="datetime-local" formControlName="plannedStart"></label>
+          <label>Expected arrival<input type="datetime-local" formControlName="expectedArrival"></label>
+        </div>
+        <div class="row spread stops-heading"><div><h2>Route stops</h2><p class="muted">Delivery stops must belong to the selected customer. Restricted zones are excluded.</p></div><button type="button" (click)="addStop()">+ Add stop</button></div>
+        <div formArrayName="stops" class="stop-editor">
+          @for (control of stopControls.controls; track $index; let i = $index) {
+            <div class="stop-row"><span class="stopnum">{{ i + 1 }}</span>
+              <label class="stop-select">Zone
+                <select [formControlName]="i"><option [ngValue]="0">Choose a zone</option>@for (zone of allowedZones(); track zone.id) { <option [ngValue]="zone.id">{{ zone.name }} · {{ zone.type }}</option> }</select>
+              </label>
+              <div class="row"><button type="button" class="ghost" [disabled]="i===0" (click)="moveStop(i,-1)" aria-label="Move stop up">↑</button><button type="button" class="ghost" [disabled]="i===stopControls.length-1" (click)="moveStop(i,1)" aria-label="Move stop down">↓</button><button type="button" class="ghost danger" [disabled]="stopControls.length===1" (click)="removeStop(i)">Remove</button></div>
+            </div>
+          }
+        </div>
+        @if (!hasDeliveryStop()) { <p class="field-hint">Add at least one Delivery stop to create the trip.</p> }
+        @if (hasDuplicateStops()) { <p class="field-hint">A zone can only be added once.</p> }
+        <div class="row spread form-actions"><a class="button-link" routerLink="../">Cancel</a><button class="primary" type="submit" [disabled]="saving()">{{ saving() ? 'Creating…' : 'Create trip' }}</button></div>
+      </form>
+    }
+  </section>
+</section>

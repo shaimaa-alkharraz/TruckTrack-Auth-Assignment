@@ -1,0 +1,33 @@
+:host { display: block; }
+
+.create-panel { padding: 1rem; margin-bottom: 1rem; }
+.create-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.create-form label { display: grid; gap: .3rem; }
+.create-actions, .create-form [role="alert"] { grid-column: 1 / -1; }
+.create-actions { display: flex; gap: .75rem; }
+.create-form [role="alert"] { color: var(--red); }
+
+.filters, .feedback, nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.filters, .feedback { padding: 1rem; }
+.filters { align-items: end; }
+.filters label { display: grid; gap: .3rem; color: var(--muted); }
+.filters label:first-child { flex: 1 1 14rem; }
+.filters input, .filters select { width: 100%; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; text-align: left; }
+.feedback { justify-content: space-between; color: var(--muted); }
+.active-status { color: var(--green); }
+.row-actions { display: flex; gap: .5rem; }
+.row-actions button { padding: .35rem .65rem; }

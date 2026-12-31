@@ -1,0 +1,19 @@
+:host { display: block; }
+.loginhero > * { animation: enter .5s ease both; }
+.loginpanel > div { animation: enter .6s ease both; }
+
+.auth-form { display:grid; gap:10px; }
+.auth-form label { font-size:13px; font-weight:600; margin-top:6px; }
+.auth-form input { width:100%; }
+.password-wrap { position:relative; }
+.password-wrap input { padding-right:76px; }
+.password-toggle { position:absolute; right:6px; top:50%; transform:translateY(-50%); padding:6px 9px; font-size:12px; }
+.auth-error { color:var(--red); }
+.error-panel { padding:10px; border:1px solid #ff6a7950; border-radius:8px; background:#ff6a7910; }
+.sign-in { margin-top:12px; min-height:46px; display:flex; align-items:center; justify-content:center; gap:9px; }
+.sign-in:disabled { opacity:.65; cursor:wait; }
+.secure-note { display:flex; align-items:center; justify-content:center; gap:7px; margin:8px 0 0; }
+.account-note { font-size:12px; text-align:center; margin-top:20px; }
+.auth-spinner { width:16px; height:16px; border:2px solid #06232255; border-top-color:#062322; border-radius:50%; animation:auth-spin .75s linear infinite; }
+@keyframes auth-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .auth-spinner,.loginhero > *,.loginpanel > div { animation:none; } }

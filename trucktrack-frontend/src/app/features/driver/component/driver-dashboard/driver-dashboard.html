@@ -1,0 +1,69 @@
+<div class="pagehead">
+  <div>
+    <div class="eyebrow accent">DRIVER / DASHBOARD</div>
+    <h1>Welcome back</h1>
+    <p>Drive. Track. Deliver. Your next stop is one tap away.</p>
+  </div>
+</div>
+
+<section class="metrics">
+  @for (m of metrics(); track m.label) {
+    <article class="panel metric">
+      <div class="metriclabel">
+        <span class="accent"><app-navigation-icon [name]="m.icon" /></span>{{ m.label }}
+      </div>
+      <strong>{{ m.value }}</strong>
+    </article>
+  }
+</section>
+
+<section class="panel" style="margin-top: 18px">
+  <div class="panelhead">
+    <h2>Current assigned trip</h2>
+    @if (currentTrip(); as t) {
+      <span class="badge" [class]="statusClass(t.status)">
+        @if (t.status === 'InTransit') {
+          <span class="dot"></span> In transit
+        } @else {
+          {{ t.status }}
+        }
+      </span>
+    }
+  </div>
+
+  @if (tripLoading()) {
+    <div class="empty">Loading…</div>
+  } @else if (tripError()) {
+    <div class="empty">Could not load your current trip.</div>
+  } @else if (currentTrip(); as t) {
+    <div style="padding: 0 18px 18px">
+      <h1>{{ t.reference }}</h1>
+      <p class="muted">{{ t.customerName }} · {{ t.truckPlate ?? 'Unassigned' }}</p>
+
+      <div class="timeline">
+        <div class="step done"><i></i>Assigned</div>
+        <div class="step" [class.done]="t.status === 'InTransit'"><i></i>On the road</div>
+        <div class="step"><i></i>Delivered</div>
+      </div>
+
+      <p class="muted">Expected arrival {{ t.expectedArrival | date: 'MMM d, HH:mm' }}</p>
+
+      <div style="margin-top: 14px">
+        <button [routerLink]="['/workspace/driver/my-trips', t.id]">
+          {{ t.status === 'Dispatched' ? 'Open trip to start' : 'Trip details' }}
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="empty">No active assignment.</div>
+  }
+</section>
+
+<section class="panel" style="margin-top: 18px">
+  <div class="panelhead"><h2>Quick actions</h2></div>
+  <div style="padding: 0 18px 18px; display: flex; gap: 10px; flex-wrap: wrap">
+    <button routerLink="/workspace/driver/my-trips">My trips</button>
+    <button routerLink="/workspace/driver/notifications">Notifications</button>
+    <button routerLink="/workspace/driver/profile">Profile</button>
+  </div>
+</section>

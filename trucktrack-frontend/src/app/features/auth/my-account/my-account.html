@@ -1,0 +1,33 @@
+<div class="login">
+  <div class="loginhero">
+    <div class="brand">
+      <svg class="brandmark" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+        <path d="M4 7h31l-4 8H20L10 34H1l10-19H0z"/>
+        <path d="M25 18h10l-4 8H21z" opacity=".55"/>
+      </svg>
+      <span>Truck<em>Track</em></span>
+    </div>
+    <div class="eyebrow accent">YOUR TRACKING ACCOUNT</div>
+    <h1>Drive.<br>Track.<br><span class="accent">Deliver.</span></h1>
+    <p>Your personal access point to the TruckTrack platform.</p>
+  </div>
+
+  <div class="loginpanel">
+    <div>
+      @if (session(); as current) {
+        <div class="eyebrow accent">SECURE ACCOUNT</div>
+        <h1>Welcome, {{ current.user.fullName }}.</h1>
+        <p class="muted">Your TruckTrack account is active.</p>
+        <div class="panel pad auth-form">
+          <span class="badge">Registered user</span>
+          <label>Full name</label>
+          <p>{{ current.user.fullName }}</p>
+          <label>Email address</label>
+          <p>{{ current.user.email }}</p>
+          <small class="muted">Your account gives you personal access to the tracking platform, not fleet administration.</small>
+          <button class="primary sign-in" type="button" (click)="logout()">Sign out →</button>
+        </div>
+      }
+    </div>
+  </div>
+</div>

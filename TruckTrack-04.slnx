@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="TruckTrack.Api/TruckTrack.Api.csproj">
+    <BuildDependency Project="TruckTrack.Core/TruckTrack.Core.csproj" />
+    <BuildDependency Project="TruckTrack.Infra/TruckTrack.Infra.csproj" />
+  </Project>
+  <Project Path="TruckTrack.Core/TruckTrack.Core.csproj" />
+  <Project Path="TruckTrack.Infra/TruckTrack.Infra.csproj">
+    <BuildDependency Project="TruckTrack.Core/TruckTrack.Core.csproj" />
+  </Project>
+</Solution>

@@ -1,0 +1,104 @@
+<header class="pagehead">
+  <h1>Customers</h1>
+  @if (!formOpen()) {
+    <button type="button" class="primary" [disabled]="saving()" (click)="openForm()">Add customer</button>
+  }
+</header>
+
+@if (formOpen()) {
+  <section class="panel create-panel" aria-labelledby="create-title">
+    <h2 id="create-title">{{ editing() ? 'Edit customer' : 'Add customer' }}</h2>
+    <form class="create-form" (submit)="$event.preventDefault(); save(name.value, phone.value, email.value)">
+      <label>Name
+        <input #name type="text" maxlength="150" required autocomplete="organization" [value]="editing()?.name ?? ''" [readOnly]="saving()">
+      </label>
+      <label>Phone
+        <input #phone type="tel" maxlength="20" required pattern="[+]?[0-9]+" autocomplete="tel"
+          aria-describedby="phone-hint" [value]="editing()?.phone ?? ''" [readOnly]="saving()">
+        <small id="phone-hint">Digits only, with an optional leading +.</small>
+      </label>
+      <label>Email
+        <input #email type="email" maxlength="255" required autocomplete="email" [value]="editing()?.email ?? ''" [readOnly]="saving()">
+      </label>
+      <div class="create-actions">
+        <button type="submit" class="primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save customer' }}</button>
+        <button type="button" class="ghost" [disabled]="saving()" (click)="formOpen.set(false); saveError.set('')">Cancel</button>
+      </div>
+      @if (saveError()) { <p role="alert">{{ saveError() }}</p> }
+    </form>
+  </section>
+}
+@if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
+@if (!formOpen() && saveError()) { <p class="notice" role="alert">{{ saveError() }}</p> }
+
+<section class="panel" aria-label="Customer directory">
+  <form class="filters" (submit)="$event.preventDefault(); apply(search.value, status.value, sort.value)">
+    <label>Search customers
+      <input #search type="search" placeholder="Name, email or phone">
+    </label>
+    <label>Status
+      <select #status>
+        <option value="">All statuses</option>
+        <option value="true">Active</option>
+        <option value="false">Inactive</option>
+      </select>
+    </label>
+    <label>Sort by name
+      <select #sort>
+        <option value="asc">A to Z</option>
+        <option value="desc">Z to A</option>
+      </select>
+    </label>
+    <button class="primary" type="submit">Apply</button>
+  </form>
+
+  @let view = state();
+  <div class="tablewrap">
+    <table aria-label="Customers">
+      <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        @if (view.kind === 'ready') {
+          @for (customer of view.data.items; track customer.id) {
+            <tr>
+              <td><a [routerLink]="[customer.id]">{{ customer.name }}</a></td>
+              <td>{{ customer.email || '—' }}</td>
+              <td>{{ customer.phone || '—' }}</td>
+              <td><span class="badge" [class.active-status]="customer.isActive">{{ customer.isActive ? 'Active' : 'Inactive' }}</span></td>
+              <td>
+                <div class="row-actions">
+                  <button type="button" [disabled]="saving() || formOpen()" (click)="openForm(customer)">Edit</button>
+                  <button type="button" class="ghost" [disabled]="saving() || formOpen()" (click)="toggleActive(customer)">
+                    {{ customer.isActive ? 'Deactivate' : 'Activate' }}
+                  </button>
+                  @if (customer.isActive) {
+                    <button type="button" class="ghost danger" [disabled]="saving() || formOpen()" (click)="remove(customer)">Delete</button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5">No customers found.</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="feedback" aria-live="polite">
+    @if (view.kind === 'loading') {
+      Loading customers…
+    } @else if (view.kind === 'error') {
+      <span>{{ view.message }}</span>
+      <button type="button" (click)="retry()">Retry</button>
+    } @else {
+      <span>{{ view.data.totalCount }} customers</span>
+      @if (view.data.totalPages > 0) {
+        <nav aria-label="Customer pages">
+          <button type="button" [disabled]="view.data.page <= 1" (click)="goTo(view.data.page - 1)">Previous</button>
+          <span>Page {{ view.data.page }} of {{ view.data.totalPages }}</span>
+          <button type="button" [disabled]="view.data.page >= view.data.totalPages" (click)="goTo(view.data.page + 1)">Next</button>
+        </nav>
+      }
+    }
+  </div>
+</section>

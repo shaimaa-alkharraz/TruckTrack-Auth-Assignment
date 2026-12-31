@@ -1,0 +1,8 @@
+:host { display: block; }
+.editor, .feedback { padding: 1rem; }
+.editor { margin-bottom: 1rem; }
+fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; border: 0; padding: 0; margin: 1rem 0; }
+label { display: grid; gap: .3rem; color: var(--muted); }
+.buttons, .feedback { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; text-align: left; }
